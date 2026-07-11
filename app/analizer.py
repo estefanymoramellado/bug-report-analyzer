@@ -16,7 +16,21 @@ def analizar_bug(reporte_usuario: str) -> dict:
     )
 
     contenido = respuesta["message"]["content"]
-    
-    resultado = json.loads(contenido)
+
+    contenido = contenido.strip()
+    if contenido.startswith("```"):
+        lineas = contenido.split("\n")
+        lineas = lineas[1:]
+        if lineas and lineas[-1].strip() == "```":
+            lineas = lineas[:-1]
+        contenido = "\n".join(lineas)
+
+    try:
+        resultado = json.loads(contenido)
+    except json.JSONDecodeError:
+        resultado = {
+            "error": "El modelo no devolvió un JSON válido",
+            "respuesta_cruda": contenido,
+        }
 
     return resultado
